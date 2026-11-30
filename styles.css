@@ -423,10 +423,62 @@ input, textarea { font: inherit; }
 .section__lede--tight { max-width: 34ch; }
 
 /* ---------- Projetos ---------- */
+/* Carrossel: trilho com rolagem nativa e encaixe (scroll-snap) */
+.carousel { --carousel-gap: clamp(1.25rem, 2.5vw, 2rem); }
+
 .projects {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: clamp(1.25rem, 2.5vw, 2rem);
+  grid-auto-flow: column;
+  grid-auto-columns: min(85%, 420px);
+  gap: var(--carousel-gap);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  /* espaço para o card subir no hover sem ser cortado */
+  padding: 8px 2px 4px;
+  margin: -8px -2px 0;
+}
+.projects::-webkit-scrollbar { display: none; }
+.projects:focus-visible { outline: 2px solid var(--server); outline-offset: 6px; border-radius: 18px; }
+
+.project { scroll-snap-align: start; }
+
+.carousel__nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.1rem;
+  margin-top: clamp(1.25rem, 2.5vw, 1.75rem);
+}
+.carousel__arrow {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--bone);
+  transition: border-color .3s var(--ease), color .3s var(--ease), opacity .3s var(--ease);
+}
+.carousel__arrow svg { width: 16px; height: 16px; }
+.carousel__arrow:hover:not(:disabled) { border-color: var(--client); color: var(--client); }
+.carousel__arrow:disabled { opacity: .35; cursor: default; }
+.carousel__arrow:focus-visible,
+.carousel__dot:focus-visible { outline: 2px solid var(--server); outline-offset: 3px; }
+
+.carousel__dots { display: flex; gap: .5rem; }
+.carousel__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--line);
+  transition: width .3s var(--ease), background-color .3s var(--ease);
+}
+.carousel__dot.is-active { width: 24px; background: var(--client); }
+
+@media (prefers-reduced-motion: reduce) {
+  .projects { scroll-behavior: auto; }
 }
 
 .project {
@@ -865,7 +917,8 @@ input, textarea { font: inherit; }
 
 /* ---------- Responsivo ---------- */
 @media (min-width: 900px) {
-  .projects { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* 2 cards inteiros + um pedaço do terceiro, para indicar que há mais */
+  .projects { grid-auto-columns: calc((100% - 2 * var(--carousel-gap)) / 2.35); }
 
   /* Sobre: retrato | prosa | painel de código */
   .about {

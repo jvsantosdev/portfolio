@@ -168,6 +168,14 @@
      5. REVEAL AO ROLAR (com respeito a prefers-reduced-motion)
      --------------------------------------------------------- */
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* Cards dentro do carrossel ficam fora da tela na horizontal: o observer (vertical)
+     nunca os revelaria. Eles aparecem junto com o carrossel, que tem o próprio .reveal. */
+  $$("[data-carousel] .reveal").forEach((el) => {
+    el.classList.remove("reveal");
+    el.classList.add("is-in");
+  });
+
   const reveals = $$(".reveal");
 
   /* escalona os elementos dentro de cada seção */
@@ -191,6 +199,79 @@
   } else {
     reveals.forEach((el) => el.classList.add("is-in"));
   }
+
+  /* ---------------------------------------------------------
+     5b. CARROSSEL DE PROJETOS
+     Rolagem nativa com scroll-snap; o JS só liga setas e bolinhas
+     à posição de rolagem (sem estado próprio).
+     --------------------------------------------------------- */
+  function initCarousel(root) {
+    const track = $(".projects", root);
+    const cards = $$(".project", track);
+    const prev = $('.carousel__arrow[data-dir="-1"]', root);
+    const next = $('.carousel__arrow[data-dir="1"]', root);
+    const dotsBox = $(".carousel__dots", root);
+    if (!track || !cards.length || !dotsBox) return;
+
+    const behavior = reduceMotion ? "auto" : "smooth";
+    const offsetOf = (card) => card.offsetLeft - track.offsetLeft;
+
+    /* card cuja borda esquerda está mais perto da borda esquerda do trilho */
+    const current = () => {
+      let best = 0;
+      cards.forEach((card, i) => {
+        if (Math.abs(offsetOf(card) - track.scrollLeft) < Math.abs(offsetOf(cards[best]) - track.scrollLeft)) best = i;
+      });
+      return best;
+    };
+
+    const goTo = (i) => {
+      const target = cards[Math.max(0, Math.min(i, cards.length - 1))];
+      track.scrollTo({ left: offsetOf(target), behavior });
+    };
+
+    const dots = cards.map((card, i) => {
+      const dot = document.createElement("button");
+      dot.type = "button";
+      dot.className = "carousel__dot";
+      const name = ($(".project__name", card) || {}).textContent || String(i + 1);
+      dot.dataset.ariaPt = "Ver projeto " + name;
+      dot.dataset.ariaEn = "Show project " + name;
+      dot.setAttribute("aria-label", doc.lang === "en" ? dot.dataset.ariaEn : dot.dataset.ariaPt);
+      dot.addEventListener("click", () => goTo(i));
+      dotsBox.appendChild(dot);
+      return dot;
+    });
+
+    const sync = () => {
+      const max = track.scrollWidth - track.clientWidth;
+      /* no fim da rolagem o último card não encosta na borda esquerda: marca ele mesmo assim */
+      const i = track.scrollLeft >= max - 2 ? cards.length - 1 : current();
+      dots.forEach((d, j) => {
+        d.classList.toggle("is-active", j === i);
+        d.setAttribute("aria-current", j === i ? "true" : "false");
+      });
+      if (prev) prev.disabled = track.scrollLeft <= 2;
+      if (next) next.disabled = track.scrollLeft >= max - 2;
+    };
+
+    /* ‹ volta a partir do card que está de fato encostado à esquerda (no fim da rolagem
+       ele não é o da bolinha ativa); › avança a partir da bolinha ativa */
+    const activeIndex = () => Math.max(0, dots.findIndex((d) => d.classList.contains("is-active")));
+    if (prev) prev.addEventListener("click", () => goTo(current() - 1));
+    if (next) next.addEventListener("click", () => goTo(activeIndex() + 1));
+
+    let ticking = false;
+    track.addEventListener("scroll", () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => { sync(); ticking = false; });
+    }, { passive: true });
+    window.addEventListener("resize", sync);
+    sync();
+  }
+
+  $$("[data-carousel]").forEach(initCarousel);
 
   /* ---------------------------------------------------------
      6. FORMULÁRIO DE CONTATO

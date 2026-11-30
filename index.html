@@ -148,7 +148,10 @@
             problema é de verdade.</p>
         </header>
 
-        <div class="projects">
+        <div class="carousel reveal" data-carousel>
+        <div class="projects" tabindex="0" role="region"
+          aria-label="Projetos: role para os lados" data-aria-pt="Projetos: role para os lados"
+          data-aria-en="Projects: scroll sideways">
 
           <!-- Projeto 1: AI Support Hub -->
           <article class="project reveal">
@@ -432,6 +435,19 @@
             </div>
           </article>
 
+        </div>
+
+        <div class="carousel__nav">
+          <button type="button" class="carousel__arrow" data-dir="-1" aria-label="Projeto anterior"
+            data-aria-pt="Projeto anterior" data-aria-en="Previous project">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </button>
+          <div class="carousel__dots"></div>
+          <button type="button" class="carousel__arrow" data-dir="1" aria-label="Próximo projeto"
+            data-aria-pt="Próximo projeto" data-aria-en="Next project">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </button>
+        </div>
         </div>
       </div>
     </section>
