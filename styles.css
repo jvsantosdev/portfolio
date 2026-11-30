@@ -467,15 +467,25 @@ input, textarea { font: inherit; }
 .carousel__arrow:focus-visible,
 .carousel__dot:focus-visible { outline: 2px solid var(--server); outline-offset: 3px; }
 
-.carousel__dots { display: flex; gap: .5rem; }
+/* Botão de 24×24 (área de toque WCAG 2.5.8); a bolinha visível é o ::before */
+.carousel__dots { display: flex; gap: .15rem; }
 .carousel__dot {
+  min-width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+}
+.carousel__dot::before {
+  content: "";
   width: 8px;
   height: 8px;
   border-radius: 999px;
   background: var(--line);
   transition: width .3s var(--ease), background-color .3s var(--ease);
 }
-.carousel__dot.is-active { width: 24px; background: var(--client); }
+.carousel__dot:hover::before { background: var(--mute); }
+.carousel__dot.is-active::before { width: 24px; background: var(--client); }
 
 @media (prefers-reduced-motion: reduce) {
   .projects { scroll-behavior: auto; }
