@@ -507,7 +507,21 @@ input, textarea { font: inherit; }
   border-radius: 6px;
   transition: transform .55s var(--ease);
 }
-.project:hover .project__thumb svg { transform: scale(1.015); }
+/* Print real do projeto: mesma moldura do SVG, recorte 16:10 a partir do topo */
+.project__thumb img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 6px;
+  border: 1px solid var(--line-soft);
+  background: var(--surface);
+  transition: transform .55s var(--ease);
+}
+.project:hover .project__thumb svg,
+.project:hover .project__thumb img { transform: scale(1.015); }
 
 .project__body {
   display: flex;
