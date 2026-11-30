@@ -42,7 +42,7 @@ As cores não são decoração: coral aparece no que é interface (títulos de s
 ## Personalizar
 
 1. **Contato** — seção `#contato` no `index.html` (e-mail, telefone, GitHub, LinkedIn) **e** a constante `CONTACT_EMAIL` no topo do `script.js`.
-2. **Projetos** — cada `<article class="project">` em `#projetos`: título, descrição, stack, link e a "maquete" SVG (desenhada em código, troque por `<img>` se preferir print real).
+2. **Projetos** — cada `<article class="project">` dentro do carrossel `[data-carousel]` em `#projetos`: título, descrição, stack, links e o print da tela (`assets/projetos/*.webp`, 1200×750, com `data-alt-pt`/`data-alt-en`). As setas e bolinhas do carrossel são geradas pelo `script.js` a partir dos cards, então basta adicionar ou remover um `<article>`.
 3. **Sobre / Habilidades** — edite os textos e listas nas seções `#sobre` e `#habilidades`.
 4. **Foto** — troque `assets/joao-vitor.webp`. O enquadramento é quadrado (`1 / 1`) com `object-fit: cover`, então qualquer imagem funciona sem distorcer; o ideal é 800×800.
 5. **Cores e fontes** — tudo em `:root`, no começo do `styles.css`.
